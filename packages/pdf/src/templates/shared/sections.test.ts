@@ -50,6 +50,6 @@ describe("ItemTitle", () => {
 		const block = source.match(/const SkillsSection = [\s\S]*?\n};/)?.[0];
 
 		expect(block).toContain("bold={item.mainEntryBold ?? false}");
-		expect(block).toContain("style={composeStyles(isInlineSkillsItem ? undefined : { flex: 1 })}");
+		expect(block).toContain("style={composeStyles(isInlineSkillsItem ? { flexShrink: 1 } : { flex: 1 })}");
 	});
 });
