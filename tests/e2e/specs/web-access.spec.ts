@@ -11,8 +11,13 @@ test("selects, replaces and removes one optional web connection while the built-
 	const section = page
 		.locator("section")
 		.filter({ has: page.getByRole("heading", { name: "Web access", exact: true }) });
+	// The SearXNG row has its own "Optional" badge, so the connection's badge is read from its own header.
+	const connection = section
+		.locator("div")
+		.filter({ has: page.getByRole("heading", { name: "Search and enhanced reading", exact: true }) })
+		.last();
 	await expect(section.getByText("Active", { exact: true })).toBeVisible();
-	await expect(section.getByText("Optional", { exact: true })).toBeVisible();
+	await expect(connection.getByText("Optional", { exact: true })).toBeVisible();
 	await expect(section.getByLabel("API key", { exact: true })).toHaveCount(0);
 
 	for (const [provider, label] of [
@@ -38,7 +43,7 @@ test("selects, replaces and removes one optional web connection while the built-
 	}
 
 	await section.getByRole("button", { name: "Remove connection", exact: true }).click();
-	await expect(section.getByText("Optional", { exact: true })).toBeVisible();
+	await expect(connection.getByText("Optional", { exact: true })).toBeVisible();
 	await expect(section.getByRole("button", { name: "Connect a service", exact: true })).toBeVisible();
 	await expect(section.getByText("Active", { exact: true })).toBeVisible();
 	expect(probes).toBe(0);
