@@ -41,9 +41,13 @@ describe.skipIf(!process.env.INTEGRATIONS_TEST_DATABASE_URL)("integration creden
 		await pool.query(
 			'CREATE TABLE "user" (id text PRIMARY KEY); CREATE TABLE resume (id text PRIMARY KEY); CREATE TABLE application (id text PRIMARY KEY)',
 		);
-		for (const name of ["20260513181752_bent_human_cannonball", "20261001042749_v6_release"]) {
+		for (const name of [
+			"20260513181752_bent_human_cannonball",
+			"20261001042749_v6_release",
+			"20261128023741_lethal_black_panther",
+		]) {
 			const sql = await readFile(new URL(`../../../../../migrations/${name}/migration.sql`, import.meta.url), "utf8");
-			// The fixture owns the AI tables and web credentials, not the rest of the v6 upgrade.
+			// The fixture owns the AI tables, web credentials and saved SearXNG addresses, not the rest of the v6 upgrade.
 			const statements = sql
 				.split("--> statement-breakpoint")
 				.filter(
