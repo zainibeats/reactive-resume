@@ -19,6 +19,7 @@ colors:
     accent-soft: "#DCF2DF"
     accent-text: "#195C2E"
     danger: "#BA3630"
+    danger-vivid: "#CB473F"
     danger-soft: "#FFE7E4"
     danger-text: "#A92321"
     warn: "#D29922"
@@ -26,6 +27,7 @@ colors:
     warn-text: "#81520A"
     info-soft: "#E0F1FF"
     info-text: "#1D5B92"
+    info-vivid: "#2A75BA"
   dark:
     bg: "#100F0C"
     surface: "#171613"
@@ -42,6 +44,7 @@ colors:
     accent-soft: "#1A3520"
     accent-text: "#8FD89E"
     danger: "#D9544B"
+    danger-vivid: "#D24D45"
     danger-soft: "#47211D"
     danger-text: "#FDA297"
     warn: "#E4B750"
@@ -49,6 +52,7 @@ colors:
     warn-text: "#EFCC83"
     info-soft: "#192F46"
     info-text: "#9DC9F7"
+    info-vivid: "#3A84CA"
   paper: "#FFFFFF"
   stages:
     saved: "#908C7F"
@@ -141,7 +145,7 @@ Resume templates retain their Pokémon names, fonts, and palettes. App typograph
 
 - **Surfaces:** `bg` for the app desk; `surface` for panels and cards; `raised` for menus, dialogs, and inputs; `sunken` for wells, tracks, and the page canvas.
 - **Text:** `ink` for primary text, `ink-2` for secondary text, and `ink-3` for metadata and placeholders. Use no lighter text token, and check contrast on tinted backgrounds.
-- **Signals:** `danger` for errors and irreversible actions; `warn` for issues to review; `info-soft` and `info-text` for neutral guidance. Success uses `accent-soft` and `accent-text`.
+- **Signals:** `danger` for errors and irreversible actions; `danger-vivid` is the hover fill on small remove controls such as keyword-chip X buttons; `warn` for issues to review; `info-soft` and `info-text` for neutral guidance; `info-vivid` is the hover fill on small edit controls such as the keyword-chip pencil. Success uses `accent-soft` and `accent-text`.
 - **Overlays:** `hover` and `press` are translucent interaction states; `scrim` and `scrim-sheet` dim the background behind layers.
 - **Paper:** `--paper` remains white in both themes. Switching the app theme must not invert documents.
 - **Stages:** `stage-saved`, `stage-applied`, `stage-screening`, `stage-interview`, `stage-offer`, and `stage-closed` identify application stages. Use small dots or stepper bars beside stage names.
