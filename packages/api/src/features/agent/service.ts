@@ -733,7 +733,7 @@ function createAgent(input: {
 		apiKey: string;
 		baseURL?: string;
 	};
-	model: ReturnType<typeof getModel>;
+	model: ReturnType<typeof getAgentModel>;
 	connection: WebAccessConnection | null;
 	/** The user's own SearXNG; the server's `WEB_SEARCH_SEARXNG_URL` still wins. */
 	searxngUrl: string | null;
