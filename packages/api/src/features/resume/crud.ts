@@ -132,7 +132,7 @@ export const crudRouter = {
 			operationId: "updateResume",
 			summary: "Update a resume",
 			description:
-				"Updates one or more fields of a resume identified by its ID. All fields are optional; only provided fields will be updated. Locked resumes cannot be updated. Requires authentication.",
+				"Updates one or more fields of a resume identified by its ID. Provide at least one field to update; only provided fields will be updated. Locked resumes cannot be updated. Requires authentication.",
 			successDescription: "The updated resume with its full data.",
 		})
 		.input(resumeDto.update.input)

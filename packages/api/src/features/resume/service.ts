@@ -915,6 +915,18 @@ export const resumeService = {
 		/** The editor visit this save belongs to; its autosaves share one version. */
 		sessionId?: string;
 	}) => {
+		const hasUpdatableField =
+			input.name !== undefined ||
+			input.slug !== undefined ||
+			input.tags !== undefined ||
+			input.data !== undefined ||
+			input.isPublic !== undefined ||
+			input.showDownloadButtons !== undefined;
+		if (!hasUpdatableField)
+			throw new ORPCError("BAD_REQUEST", {
+				status: 400,
+				message: "Provide at least one field to update.",
+			});
 		const resume = await db
 			.transaction(async (tx) => {
 				const [existing] = await tx
