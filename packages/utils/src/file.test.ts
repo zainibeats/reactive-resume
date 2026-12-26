@@ -1,5 +1,5 @@
 import { expect, it } from "vite-plus/test";
-import { getDefaultFileName, sanitizeFileName } from "./file";
+import { formatFileSize, getDefaultFileName, sanitizeFileName } from "./file";
 
 it.each([
 	["Jordan Long", "Jordan-Long-Resume"],
@@ -30,4 +30,15 @@ it("removes traversal, separators, control characters and header punctuation", (
 	expect(sanitizeFileName("a\r\nb\u0000c")).toBe("abc");
 	expect(sanitizeFileName('a"b<c>d:e|f?g*h')).toBe("abcdefgh");
 	expect(sanitizeFileName("\u202e李明-Resume.pdf")).toBe("李明-Resume.pdf");
+});
+
+it.each([
+	[0, "1 kB"],
+	[999_499, "999 kB"],
+	[999_500, "1 MB"],
+	[999_999, "1 MB"],
+	[1_000_000, "1 MB"],
+	[1_540_000, "1.5 MB"],
+])("formats %i bytes as %s without a four-digit kB figure", (bytes, expected) => {
+	expect(formatFileSize(bytes, "en")).toBe(expected);
 });
