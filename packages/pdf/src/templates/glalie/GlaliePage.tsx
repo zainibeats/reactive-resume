@@ -198,10 +198,12 @@ const useGlalieTemplate = (): GlalieTemplate => {
 				rowGap: metrics.gapY(0.5),
 			},
 			headerTitle: {
+				width: "100%",
 				alignItems: "center",
 				textAlign: "center",
 			},
 			headerIdentity: {
+				width: "100%",
 				alignItems: "center",
 				textAlign: "center",
 				rowGap: metrics.gapY(0.35),
