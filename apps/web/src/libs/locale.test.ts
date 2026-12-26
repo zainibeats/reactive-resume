@@ -3,7 +3,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import Cookies from "js-cookie";
-import { changeLocale, getLocale, getLocaleMessages } from "./locale";
+import { changeLocale, formatRelativeTime, getLocale, getLocaleMessages } from "./locale";
 
 beforeEach(() => {
 	Cookies.remove("locale");
@@ -101,5 +101,35 @@ describe("getLocaleMessages", () => {
 		expect(
 			Object.values(messages).some((message) => message === "" || (Array.isArray(message) && message.length === 0)),
 		).toBe(false);
+	});
+});
+
+describe("formatRelativeTime", () => {
+	const now = new Date("2026-03-10T12:00:00Z").getTime();
+	const ago = (ms: number) => formatRelativeTime(new Date(now - ms), "en-US");
+
+	beforeEach(() => {
+		vi.useFakeTimers();
+		vi.setSystemTime(now);
+	});
+	afterEach(() => vi.useRealTimers());
+
+	it("moves to the next unit when the rounded value reaches it", () => {
+		expect(ago(59 * 60_000 + 50_000)).toBe("1 hour ago");
+		expect(ago(23 * 3_600_000 + 40 * 60_000)).toBe("yesterday");
+		expect(ago(6 * 86_400_000 + 13 * 3_600_000)).toBe("last week");
+		expect(formatRelativeTime(new Date(now + 59 * 60_000 + 50_000), "en-US")).toBe("in 1 hour");
+	});
+
+	it("does not call an edit from earlier today yesterday", () => {
+		vi.setSystemTime(new Date(2026, 2, 10, 23, 50));
+		expect(formatRelativeTime(new Date(2026, 2, 10, 0, 5), "en-US")).toBe("24 hours ago");
+	});
+
+	it("keeps the unit while the rounded value is below the next one", () => {
+		expect(ago(30_000)).toBe("now");
+		expect(ago(59 * 60_000 + 20_000)).toBe("59 minutes ago");
+		expect(ago(100 * 60_000)).toBe("2 hours ago");
+		expect(ago(23 * 3_600_000 + 20 * 60_000)).toBe("23 hours ago");
 	});
 });
