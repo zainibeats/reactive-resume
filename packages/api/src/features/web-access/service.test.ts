@@ -280,6 +280,8 @@ describe.each(PROVIDERS)("%s adapter at shared boundary", (provider) => {
 		[401, "auth"],
 		[402, "quota"],
 		[429, "quota"],
+		[432, "quota"],
+		[433, "quota"],
 		[503, "unreachable"],
 	] as const)("returns safe search failure for HTTP %i", async (httpStatus, reason) => {
 		status = httpStatus;

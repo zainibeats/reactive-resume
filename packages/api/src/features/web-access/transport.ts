@@ -22,6 +22,9 @@ export function getJson(url: string, headers: Record<string, string>, signal: Ab
 	return requestJson(url, { method: "GET", headers: { accept: "application/json", ...headers } }, signal);
 }
 
+/** 432 and 433 are Tavily's own codes for a used-up plan limit and pay-as-you-go limit. */
+const QUOTA_STATUSES: ReadonlySet<number> = new Set([402, 432, 433]);
+
 async function requestJson(url: string, init: RequestInit, signal: AbortSignal) {
 	signal.throwIfAborted();
 	const response = await fetch(url, { ...init, signal, redirect: "error" });
@@ -30,7 +33,7 @@ async function requestJson(url: string, init: RequestInit, signal: AbortSignal) 
 		throw new WebAccessError(
 			response.status === 401 || response.status === 403
 				? "auth"
-				: response.status === 429 || response.status === 402
+				: response.status === 429 || QUOTA_STATUSES.has(response.status)
 					? "quota"
 					: "unreachable",
 		);
