@@ -5,6 +5,7 @@ import { FormControl, FormItem, FormLabel, FormMessage } from "@reactive-resume/
 import { InputGroup, InputGroupAddon, InputGroupText } from "@reactive-resume/ui/components/input-group";
 import { Switch } from "@reactive-resume/ui/components/switch";
 import { SectionBase } from "../shared/section-base";
+import { MarginFields } from "./margin-fields";
 import { NumberInput } from "@/components/input/number-input";
 import { useCurrentResume, useUpdateResumeData } from "@/features/resume/builder/draft";
 import { useSyncFormValues } from "@/hooks/use-sync-form-values";
@@ -21,9 +22,6 @@ export function PageSectionBuilder() {
 const formSchema = pageSchema;
 
 type FormValues = z.infer<typeof formSchema>;
-
-const CLAMP_MIN = 0;
-const CLAMP_MAX = 100;
 
 function PageSectionForm() {
 	const resume = useCurrentResume();
@@ -47,10 +45,8 @@ function PageSectionForm() {
 	};
 
 	const pageNumberFields = [
-		{ name: "marginX" as const, label: <Trans>Horizontal margin</Trans>, min: CLAMP_MIN, max: CLAMP_MAX },
-		{ name: "marginY" as const, label: <Trans>Vertical margin</Trans>, min: CLAMP_MIN, max: CLAMP_MAX },
-		{ name: "gapX" as const, label: <Trans>Horizontal spacing</Trans>, min: 0, max: undefined },
-		{ name: "gapY" as const, label: <Trans>Vertical spacing</Trans>, min: 0, max: undefined },
+		{ name: "gapX" as const, label: <Trans>Horizontal spacing</Trans> },
+		{ name: "gapY" as const, label: <Trans>Vertical spacing</Trans> },
 	];
 
 	const pageSwitchFields = [
@@ -61,7 +57,8 @@ function PageSectionForm() {
 
 	return (
 		<div className="grid grid-cols-1 gap-4 @md:grid-cols-2">
-			{pageNumberFields.map(({ name, label, min, max }) => (
+			<MarginFields />
+			{pageNumberFields.map(({ name, label }) => (
 				<form.Field key={name} name={name}>
 					{(field) => (
 						<FormItem hasError={field.state.meta.isTouched && field.state.meta.errors.length > 0}>
@@ -72,8 +69,7 @@ function PageSectionForm() {
 										<NumberInput
 											name={field.name}
 											value={field.state.value}
-											min={min}
-											max={max}
+											min={0}
 											step={1}
 											onBlur={field.handleBlur}
 											onValueChange={(value) => {

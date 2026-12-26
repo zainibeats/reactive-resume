@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useState } from "react";
+import { pageMarginsOf, setPageMargins } from "@reactive-resume/schema/resume/data";
 import { defaultResumeData } from "@reactive-resume/schema/resume/default";
 import { Button } from "@reactive-resume/ui/components/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@reactive-resume/ui/components/collapsible";
@@ -217,16 +218,9 @@ function AdvancedGroup({ open, onOpenChange }: AdvancedGroupProps) {
 				draft.metadata.design = structuredClone(defaults.design);
 				draft.metadata.layout.sidebarWidth = defaults.layout.sidebarWidth;
 				// Paper, language, date format, section placement and custom CSS are the user's, not the look's; they stay.
-				const { gapX, gapY, marginX, marginY, hideIcons, hideLinkUnderline, hideSectionIcons } = defaults.page;
-				Object.assign(draft.metadata.page, {
-					gapX,
-					gapY,
-					marginX,
-					marginY,
-					hideIcons,
-					hideLinkUnderline,
-					hideSectionIcons,
-				});
+				const { gapX, gapY, hideIcons, hideLinkUnderline, hideSectionIcons } = defaults.page;
+				Object.assign(draft.metadata.page, { gapX, gapY, hideIcons, hideLinkUnderline, hideSectionIcons });
+				setPageMargins(draft.metadata.page, pageMarginsOf(defaults.page));
 			},
 			{ newStep: true },
 		);

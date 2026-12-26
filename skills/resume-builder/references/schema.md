@@ -876,8 +876,12 @@ Choose one coherent shape for each union value. Required fields are local to tha
 | `metadata.page` | `object` | yes | — | The page settings of the resume. Determines the margins, format, and locale of the resume. |
 | `metadata.page.gapX` | `number` | yes | minimum: 0 | The horizontal gap between the sections of the page, defined in points (pt). |
 | `metadata.page.gapY` | `number` | yes | minimum: 0 | The vertical gap between the sections of the page, defined in points (pt). |
-| `metadata.page.marginX` | `number` | yes | minimum: 0; maximum: 100; default: 14 | The horizontal margin of the page, defined in points (pt). |
-| `metadata.page.marginY` | `number` | yes | minimum: 0; maximum: 100; default: 12 | The vertical margin of the page, defined in points (pt). |
+| `metadata.page.marginX` | `number` | yes | minimum: 0; maximum: 100; default: 14 | The horizontal margin of the page, defined in points (pt). marginLeft and marginRight override it when set. |
+| `metadata.page.marginY` | `number` | yes | minimum: 0; maximum: 100; default: 12 | The vertical margin of the page, defined in points (pt). marginTop and marginBottom override it when set. |
+| `metadata.page.marginTop` | `number` | no | minimum: 0; maximum: 100 | The top margin of the page, defined in points (pt). When missing, the vertical margin (marginY) applies. |
+| `metadata.page.marginRight` | `number` | no | minimum: 0; maximum: 100 | The right margin of the page, defined in points (pt). When missing, the horizontal margin (marginX) applies. |
+| `metadata.page.marginBottom` | `number` | no | minimum: 0; maximum: 100 | The bottom margin of the page, defined in points (pt). When missing, the vertical margin (marginY) applies. |
+| `metadata.page.marginLeft` | `number` | no | minimum: 0; maximum: 100 | The left margin of the page, defined in points (pt). When missing, the horizontal margin (marginX) applies. |
 | `metadata.page.format` | `string` | yes | enum: ["a4","letter","free-form"]; default: "a4" | The format of the page. Can be 'a4', 'letter', or 'free-form'. |
 | `metadata.page.locale` | `string` | yes | default: "en-US" | The locale of the page. Used for displaying pre-translated section headings, if not overridden. |
 | `metadata.page.dateFormat` | `string` | no | enum: ["short","long","numeric","iso"] | How dates print: 'short' (Mar 2022), 'long' (March 2022), 'numeric' (03/2022) or 'iso' (2022-03). When missing, it's read from how the dates were typed. |
