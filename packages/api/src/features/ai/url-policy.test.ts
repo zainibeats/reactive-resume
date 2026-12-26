@@ -9,10 +9,11 @@ vi.mock("@reactive-resume/env/server", () => ({ env: envMock }));
 // Test files in this package share a module cache (isolate: false), so re-import the policy per test to
 // make sure it reads this file's env mock instead of one left behind by a sibling test file.
 let resolveAiBaseUrl: typeof import("./url-policy").resolveAiBaseUrl;
+let isLocalAiBaseUrl: typeof import("./url-policy").isLocalAiBaseUrl;
 
 beforeEach(async () => {
 	vi.resetModules();
-	({ resolveAiBaseUrl } = await import("./url-policy"));
+	({ isLocalAiBaseUrl, resolveAiBaseUrl } = await import("./url-policy"));
 });
 
 describe("AI provider base URL policy", () => {
@@ -66,5 +67,23 @@ describe("AI provider base URL policy", () => {
 		expect(() => resolveAiBaseUrl({ provider: "openai-compatible", baseURL: "ftp://example.com/v1" })).toThrow(
 			"INVALID_AI_BASE_URL",
 		);
+	});
+});
+
+describe("local AI endpoints", () => {
+	it("treats private, loopback and plain-HTTP endpoints as operator-managed", () => {
+		expect(isLocalAiBaseUrl({ provider: "openai-compatible", baseURL: "http://192.168.0.20:11434/v1" })).toBe(true);
+		expect(isLocalAiBaseUrl({ provider: "openai-compatible", baseURL: "http://ollama:11434/v1" })).toBe(true);
+		expect(isLocalAiBaseUrl({ provider: "openai-compatible", baseURL: "https://192.168.0.20:11434/v1" })).toBe(true);
+		expect(isLocalAiBaseUrl({ provider: "ollama", baseURL: "http://127.0.0.1:11434/api" })).toBe(true);
+		// Fork: Ollama and LM Studio default to their local endpoints.
+		expect(isLocalAiBaseUrl({ provider: "ollama" })).toBe(true);
+		expect(isLocalAiBaseUrl({ provider: "lmstudio" })).toBe(true);
+	});
+
+	it("keeps public provider defaults and HTTPS gateways on the app-managed path", () => {
+		expect(isLocalAiBaseUrl({ provider: "openai" })).toBe(false);
+		expect(isLocalAiBaseUrl({ provider: "openai", baseURL: "" })).toBe(false);
+		expect(isLocalAiBaseUrl({ provider: "openai-compatible", baseURL: "https://gateway.example.test/v1" })).toBe(false);
 	});
 });

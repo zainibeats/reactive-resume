@@ -34,6 +34,14 @@ export function resolveAiBaseUrl(input: ResolveAiBaseUrlInput) {
 	});
 }
 
+/** Local or plain-HTTP endpoints are operator-managed, so their models keep their own generation limits. */
+export function isLocalAiBaseUrl(input: ResolveAiBaseUrlInput) {
+	const baseURL = input.baseURL?.trim() || AI_PROVIDER_DEFAULT_BASE_URLS[input.provider];
+	const parsed = baseURL ? parseUrl(baseURL) : null;
+
+	return parsed !== null && (parsed.protocol === "http:" || isPrivateOrLoopbackHost(parsed.hostname));
+}
+
 /**
  * Where a user chooses the endpoint, requests may only reach public addresses, checked when each connection opens, and
  * never follow redirects. Server AI (`AI_PROVIDER`), the unsafe flag and local providers (Ollama, LM Studio) are

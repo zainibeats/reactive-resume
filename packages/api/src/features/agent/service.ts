@@ -23,6 +23,7 @@ import { generateId } from "@reactive-resume/utils/string";
 import { aiProvidersService } from "../ai-providers/service";
 import { assertAgentEnvironment } from "../ai/credentials";
 import { getAgentModel } from "../ai/service";
+import { isLocalAiBaseUrl } from "../ai/url-policy";
 import { resumeService } from "../resume/service";
 import { getStorageService, inferContentType } from "../storage/service";
 import { webAccessService } from "../web-access/credentials";
@@ -49,7 +50,7 @@ import { agentStreamLifecycle } from "./streams";
 import { buildAgentInstructions, buildAgentTools, MAX_AGENT_WEB_CALLS } from "./tools";
 
 const MAX_AGENT_STEPS = 30;
-const MAX_AGENT_OUTPUT_TOKENS = 8_192;
+const DEFAULT_AGENT_MAX_OUTPUT_TOKENS = 8_192;
 const MAX_AGENT_MODEL_RETRIES = 2;
 const AGENT_TIMEOUT_MESSAGE = "Time limit reached. Your progress is saved. Ask me to continue.";
 const MAX_ATTACHMENTS_PER_MESSAGE = 10;
@@ -720,6 +721,21 @@ async function proposeEdits(input: {
 	return output;
 }
 
+/**
+ * Local endpoints keep their model's own output limit, such as Ollama's `num_predict`; remote providers keep the
+ * Assistant's default guard. Local Anthropic endpoints keep the guard because the Anthropic SDK supplies a 4096
+ * fallback when no limit is sent. Setting AI_AGENT_MAX_OUTPUT_TOKENS overrides both.
+ */
+function agentMaxOutputTokens(provider: {
+	provider: Parameters<typeof getModel>[0]["provider"];
+	baseURL?: string | null;
+}) {
+	return (
+		env.AI_AGENT_MAX_OUTPUT_TOKENS ??
+		(isLocalAiBaseUrl(provider) && provider.provider !== "anthropic" ? undefined : DEFAULT_AGENT_MAX_OUTPUT_TOKENS)
+	);
+}
+
 function createAgent(input: {
 	/** Pages the model may read: links the user wrote or sources found earlier; search results join them. */
 	allowedSources: Iterable<string>;
@@ -838,6 +854,8 @@ function createAgent(input: {
 		canReadPage: "read_page" in tools,
 	});
 
+	const maxOutputTokens = agentMaxOutputTokens(input.provider);
+
 	return new ToolLoopAgent({
 		toolApproval: { search_web: "user-approval" },
 		experimental_toolApprovalSecret: env.AUTH_SECRET,
@@ -859,7 +877,7 @@ function createAgent(input: {
 				: instructionsText,
 		repairToolCall: repairAgentToolCall,
 		stopWhen: isStepCount(MAX_AGENT_STEPS),
-		maxOutputTokens: MAX_AGENT_OUTPUT_TOKENS,
+		...(maxOutputTokens === undefined ? {} : { maxOutputTokens }),
 		maxRetries: MAX_AGENT_MODEL_RETRIES,
 		...("web_search" in tools && input.provider.provider === "openai"
 			? { providerOptions: { openai: { maxToolCalls: MAX_AGENT_WEB_CALLS } } }

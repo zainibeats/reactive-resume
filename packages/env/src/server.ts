@@ -185,6 +185,9 @@ export const env = createEnv({
 		// provider that sends nothing for 300 seconds, and the documented proxies wait as long, so a step can't usefully exceed it.
 		AI_AGENT_STEP_TIMEOUT_MS: z.coerce.number().int().positive().max(300_000).default(120_000),
 		AI_AGENT_RUN_TIMEOUT_MS: z.coerce.number().int().positive().max(MAX_AGENT_RUN_TIMEOUT_MS).default(240_000),
+		// The Assistant's per-step output limit. Unset leaves the 8192-token default for remote providers while local
+		// endpoints keep their model's own limit (e.g. Ollama's num_predict); set it to override both.
+		AI_AGENT_MAX_OUTPUT_TOKENS: z.coerce.number().int().positive().optional(),
 
 		// Feature Flags
 		FLAG_DISABLE_SIGNUPS: z.stringbool().default(false),
