@@ -82,16 +82,19 @@ const filterExperienceRoles = <T extends HiddenItem>(item: T, sectionType?: stri
 	return { ...item, roles: visibleRoles, ...(repeatsRole ? { position: "" } : {}) } as T;
 };
 
-export const filterItems = <T extends HiddenItem>(items: T[], sectionType?: string): T[] => {
-	const visibleItems: T[] = [];
+/** The field an entry needs before it prints. Types without one always print. */
+export const getPrimaryField = (sectionType?: string): string | undefined => getPrimaryTitleField(sectionType);
 
-	for (const item of items) {
-		if (item.hidden || !hasValidPrimaryTitle(item, sectionType)) continue;
-		visibleItems.push(filterExperienceRoles(item, sectionType));
-	}
+/** An entry without its primary field is a draft: it's kept, but not printed. */
+export const isDraftEntry = (sectionType: string | undefined, entry: object): boolean =>
+	!hasValidPrimaryTitle(entry as HiddenItem, sectionType);
 
-	return visibleItems;
-};
+/** The entries every format (PDF, DOCX, ODT, Markdown) prints: neither hidden nor drafts. */
+export const printedEntries = <T extends { hidden: boolean }>(sectionType: string | undefined, items: T[]): T[] =>
+	items.filter((item) => !item.hidden && !isDraftEntry(sectionType, item));
+
+export const filterItems = <T extends HiddenItem>(items: T[], sectionType?: string): T[] =>
+	printedEntries(sectionType, items).map((item) => filterExperienceRoles(item, sectionType));
 
 export const hasVisibleItems = (section: ItemSectionLike, sectionType?: string): boolean => {
 	return !section.hidden && filterItems(section.items, sectionType).length > 0;

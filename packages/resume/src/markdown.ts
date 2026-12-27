@@ -8,6 +8,7 @@ import type {
 import { assertResumeRenderBudget, assertRichTextComplexity } from "@reactive-resume/schema/resume/limits";
 import { toSafeLink } from "@reactive-resume/utils/link";
 import { isCoverLetterOnlyDocument } from "./export-sections";
+import { printedEntries } from "./filtering";
 
 type Sections = ResumeData["sections"];
 
@@ -286,7 +287,8 @@ const sectionRenderers: Record<SectionType, (section: Sections[SectionType]) => 
 };
 
 function renderBuiltInSection(type: SectionType, section: Sections[SectionType]): string[] {
-	return sectionRenderers[type]?.(section) ?? [];
+	const items = printedEntries<Sections[SectionType]["items"][number]>(type, section.items);
+	return sectionRenderers[type]?.({ ...section, items } as Sections[SectionType]) ?? [];
 }
 
 function renderCustomSection(section: CustomSection): string[] {

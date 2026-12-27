@@ -1,5 +1,6 @@
 import type { WritingNote } from "../store";
 import type { CheckIssue } from "./issues";
+import type { Passage } from "@reactive-resume/resume/proposals";
 import type { ResumeData } from "@reactive-resume/schema/resume/data";
 import { t } from "@lingui/core/macro";
 import { Plural, Trans } from "@lingui/react/macro";
@@ -15,7 +16,7 @@ import { useBreakpoint } from "@reactive-resume/ui/hooks/use-breakpoint";
 import { cn } from "@reactive-resume/utils/style";
 import { ProposalList } from "../proposals/proposal-list";
 import { useEditorStore } from "../store";
-import { describeEntry } from "../write/model";
+import { describeEntry, findEntry, getSectionType, isDraftEntry } from "../write/model";
 import { getSectionName } from "./issues";
 import { mapWritingReview } from "./review";
 import { AiProviderPicker } from "@/features/settings/integrations/components/ai-provider-picker";
@@ -28,6 +29,13 @@ const MAX_TEXT_CHARS = 50_000;
 const MAX_FINDINGS = 120;
 const MAX_PASSAGES = 120;
 const MAX_PASSAGE_CHARS = 1_000;
+
+/** Drafts don't print and aren't in the text the review reads, so their passages are left out too. */
+function isDraftPassage(data: ResumeData, { target }: Passage): boolean {
+	const type = getSectionType(data, target.sectionId);
+	const entry = target.itemId ? findEntry(data, target.sectionId, target.itemId) : undefined;
+	return !!type && !!entry && isDraftEntry(type, entry);
+}
 
 type WritingTabProps = { data: ResumeData; issues: readonly CheckIssue[] };
 
@@ -49,7 +57,9 @@ export function WritingTab({ data, issues }: WritingTabProps) {
 		entryTitle: (type, entry) => describeEntry(type as never, entry as never).title,
 		bullet: (n) => t`bullet ${n}`,
 		paragraph: (n) => t`paragraph ${n}`,
-	}).slice(0, MAX_PASSAGES);
+	})
+		.filter((passage) => !isDraftPassage(data, passage))
+		.slice(0, MAX_PASSAGES);
 
 	const { mutate, isPending, error, reset } = useMutation({
 		...orpc.ai.atsReview.mutationOptions(),

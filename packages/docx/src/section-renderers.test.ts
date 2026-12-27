@@ -2,6 +2,7 @@
 
 import type { CustomSection, ResumeData, SectionType } from "@reactive-resume/schema/resume/data";
 import { describe, expect, it } from "vite-plus/test";
+import { sampleResumeData } from "@reactive-resume/schema/resume/sample";
 import { getDefaultSectionIconName } from "@reactive-resume/schema/resume/section-icons";
 import { renderBuiltInSection, renderCustomSection, renderSummary, setRenderConfig } from "./section-renderers";
 
@@ -329,5 +330,26 @@ describe("mainEntryBold in DOCX export", () => {
 		expect(isRunBold(publication, "On Computable Numbers")).toBe(true);
 		expect(isRunBold(reference, "Charles Babbage")).toBe(true);
 		expect(isRunBold(award, "Turing Award")).toBe(false);
+	});
+});
+
+describe("draft entries", () => {
+	it("prints named entries without the drafts beside them in built-in and custom sections", () => {
+		const item = sampleResumeData.sections.projects.items[0];
+		if (!item) throw new Error("Missing project fixture");
+		const website = { ...item.website, url: "" };
+		const draft = { ...item, id: "draft", name: " ", website, description: "<p>Draft text</p>" };
+		const named = { ...item, id: "named", name: "Named project", website, description: "<p>Finished text</p>" };
+		const section = { ...sampleResumeData.sections.projects, title: "Projects", items: [draft, named] };
+
+		for (const paragraphs of [
+			renderBuiltInSection("projects", section, HEX),
+			renderCustomSection({ ...section, id: "custom-projects", type: "projects" }, HEX),
+		]) {
+			const xml = JSON.stringify(paragraphs.map((paragraph) => paragraph.prepForXml({ stack: [] } as never)));
+			expect(xml).toContain("Finished text");
+			expect(xml).not.toContain("Draft text");
+		}
+		expect(renderBuiltInSection("projects", { ...section, items: [draft] }, HEX)).toEqual([]);
 	});
 });

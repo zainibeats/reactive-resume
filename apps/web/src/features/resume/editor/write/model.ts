@@ -7,6 +7,10 @@ import type {
 } from "@reactive-resume/schema/resume/data";
 import type { ResumeDates } from "@reactive-resume/schema/resume/dates";
 import type { WritableDraft } from "immer";
+import {
+	getPrimaryField as getSharedPrimaryField,
+	isDraftEntry as isSharedDraftEntry,
+} from "@reactive-resume/resume/filtering";
 import { sectionTypeSchema } from "@reactive-resume/schema/resume/data";
 import { EMPTY_RESUME_DATES, hasUnreadableDateText } from "@reactive-resume/schema/resume/dates";
 import { generateId, stripHtml } from "@reactive-resume/utils/string";
@@ -85,31 +89,10 @@ export function findEntry(data: Data, sectionId: string, entryId: string): Entry
 	return section ? getEntries(data, section).find((entry) => entry.id === entryId) : undefined;
 }
 
-/** The field an entry needs before it prints, matching the PDF renderer's filter. Others always print. */
-const PRIMARY_FIELD: Partial<Record<CustomSectionType, string>> = {
-	profiles: "network",
-	experience: "company",
-	education: "school",
-	projects: "name",
-	skills: "name",
-	languages: "language",
-	interests: "name",
-	awards: "title",
-	certifications: "title",
-	publications: "title",
-	volunteer: "organization",
-	references: "name",
-};
+/** The field an entry needs before it prints, and drafts (entries without it), as every export filters them. */
+export const getPrimaryField = (type: CustomSectionType) => getSharedPrimaryField(type);
 
-export const getPrimaryField = (type: CustomSectionType) => PRIMARY_FIELD[type];
-
-/** An entry without its primary field is a draft: it's kept, but not printed. */
-export function isDraftEntry(type: CustomSectionType, entry: Entry): boolean {
-	const field = PRIMARY_FIELD[type];
-	if (!field) return false;
-	const value = (entry as Record<string, unknown>)[field];
-	return typeof value !== "string" || !value.trim();
-}
+export const isDraftEntry = (type: CustomSectionType, entry: Entry): boolean => isSharedDraftEntry(type, entry);
 
 const website = () => ({ url: "", label: "", inlineLink: false });
 const dates = () => ({ ...EMPTY_RESUME_DATES });

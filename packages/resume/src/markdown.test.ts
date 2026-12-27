@@ -144,6 +144,31 @@ describe("buildMarkdown", () => {
 		expect(buildMarkdown(data)).toContain("## Testimonials\n\n- **Alex Example**\n\n  Excellent collaborator.\n");
 	});
 
+	it("prints named entries without the drafts beside them in built-in and custom sections", () => {
+		const data = structuredClone(sampleResumeData);
+		const item = data.sections.projects.items[0];
+		if (!item) throw new Error("Missing project fixture");
+		data.sections.projects.items = [
+			{ ...item, id: "draft", name: " ", description: "<p>Draft text</p>" },
+			{ ...item, id: "named", name: "Named project", description: "<p>Finished text</p>" },
+		];
+		data.customSections.push({ ...data.sections.projects, id: "custom-projects", type: "projects" });
+		data.metadata.layout.pages = [{ fullWidth: true, main: ["projects", "custom-projects"], sidebar: [] }];
+
+		const markdown = buildMarkdown(data);
+		expect(markdown).not.toContain("Draft text");
+		expect(markdown.split("Finished text")).toHaveLength(3);
+	});
+
+	it("leaves out a section and its heading while its only entry is a draft", () => {
+		const data = structuredClone(sampleResumeData);
+		const item = data.sections.projects.items[0];
+		if (!item) throw new Error("Missing project fixture");
+		data.sections.projects.items = [{ ...item, name: "" }];
+		data.metadata.layout.pages = [{ fullWidth: true, main: ["projects"], sidebar: [] }];
+		expect(buildMarkdown(data, () => "Section heading")).not.toContain("Section heading");
+	});
+
 	// Section titles are stored empty and resolved by the caller; mimic that with a simple resolver.
 	const resolveTitle = (sectionId: string) =>
 		({ summary: "Summary", experience: "Experience", education: "Education" })[sectionId];
