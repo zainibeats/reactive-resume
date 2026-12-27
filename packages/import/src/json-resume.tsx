@@ -27,6 +27,10 @@ const iso8601 = z
 		"Must be a valid ISO 8601 date (YYYY, YYYY-MM, or YYYY-MM-DD)",
 	);
 
+// Some exporters write null for a field they have no value for. Dropping it while the file is parsed makes null
+// mean absent for every field.
+const dropNull = (_key: string, value: unknown) => value ?? undefined;
+
 const locationSchema = z.looseObject({
 	city: z.string().optional(),
 	countryCode: z.string().optional(),
@@ -339,7 +343,7 @@ function convertJSONResume(jsonResume: JSONResume): ResumeData {
 
 export function parseJSONResume(json: string): ResumeData {
 	try {
-		const jsonResume = jsonResumeSchema.parse(JSON.parse(json));
+		const jsonResume = jsonResumeSchema.parse(JSON.parse(json, dropNull));
 		return convertJSONResume(jsonResume);
 	} catch (error) {
 		rethrowAsImportError(error);
